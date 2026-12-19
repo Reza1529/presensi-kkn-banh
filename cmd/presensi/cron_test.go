@@ -87,6 +87,41 @@ func TestRandomVillageWaitWithinBounds(t *testing.T) {
 	}
 }
 
+func TestResolveCronCommandFromPositionalArg(t *testing.T) {
+	cfg := config.Default()
+	cfg.Schedule.Command = "kkn"
+
+	got, err := resolveCronCommand(&cfg, []string{"logbook"})
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got != "logbook" {
+		t.Fatalf("expected logbook, got %q", got)
+	}
+}
+
+func TestResolveCronCommandRejectsInvalidArg(t *testing.T) {
+	cfg := config.Default()
+
+	if _, err := resolveCronCommand(&cfg, []string{"knn"}); err == nil {
+		t.Fatal("expected error for unknown cron command")
+	}
+}
+
+func TestResolveCronCommandFallsBackToConfig(t *testing.T) {
+	t.Setenv("CRON_COMMAND", "")
+	cfg := config.Default()
+	cfg.Schedule.Command = "kkn"
+
+	got, err := resolveCronCommand(&cfg, nil)
+	if err != nil {
+		t.Fatalf("unexpected error: %v", err)
+	}
+	if got != "kkn" {
+		t.Fatalf("expected kkn, got %q", got)
+	}
+}
+
 func TestCronCommandDefaultsToScheduleCommand(t *testing.T) {
 	t.Setenv("CRON_COMMAND", "")
 	cfg := config.Default()

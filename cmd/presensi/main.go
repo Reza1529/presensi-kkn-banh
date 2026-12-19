@@ -27,16 +27,17 @@ func main() {
 	slog.SetDefault(slog.New(slog.NewTextHandler(os.Stdout, nil)))
 
 	if len(os.Args) < 2 {
-		fmt.Fprintln(os.Stderr, "usage: presensi <kkn|logbook|all|schedule|cron> [--config path]")
+		fmt.Fprintln(os.Stderr, "usage: presensi <kkn|logbook|all|schedule|cron> [kkn|logbook|all] [--config path]")
 		os.Exit(1)
 	}
 
 	cmd := os.Args[1]
 	cfgPath := "config.yaml"
+	args := os.Args[2:]
 
-	for i, a := range os.Args {
-		if a == "--config" && i+1 < len(os.Args) {
-			cfgPath = os.Args[i+1]
+	for i, a := range args {
+		if a == "--config" && i+1 < len(args) {
+			cfgPath = args[i+1]
 		}
 	}
 
@@ -51,7 +52,7 @@ func main() {
 	}
 
 	if cmd == "cron" {
-		runCron(cfg)
+		runCron(cfg, positionalArgs(args)...)
 		return
 	}
 
@@ -61,7 +62,7 @@ func main() {
 	}
 
 	slog.Info("running one-shot command", "command", cmd)
-	summary := execute(cfg, cmd)
+	summary := execute(cfg, cmd, positionalArgs(args)...)
 
 	if err := writeResult(summary); err != nil {
 		slog.Error("failed to write result.json", "error", err)
@@ -132,11 +133,16 @@ func executeLogbookScheduled(cfg *config.Config, locations ...string) *presensi.
 // of time before running the presensi for that village, sequentially:
 //
 //	trigger -> [wait 20-90m] village A -> [wait 20-90m] village B -> ...
-func runCron(cfg *config.Config) {
+func runCron(cfg *config.Config, args ...string) {
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
 
-	command := cronCommand(cfg)
+	command, err := resolveCronCommand(cfg, args)
+	if err != nil {
+		slog.Error("invalid cron command", "error", err)
+		os.Exit(1)
+	}
+
 	villages := villagesWithUsers(cfg)
 	if len(villages) == 0 {
 		slog.Warn("no users configured in config.yaml, nothing to do")
@@ -193,6 +199,36 @@ func runCron(cfg *config.Config) {
 	if !all.AllOK() {
 		os.Exit(1)
 	}
+}
+
+// positionalArgs returns non-flag arguments (skipping --config and its value)
+// so extra words like `presensi cron logbook` reach the command handlers.
+func positionalArgs(args []string) []string {
+	var out []string
+	for i := 0; i < len(args); i++ {
+		if args[i] == "--config" {
+			i++ // skip the path value
+			continue
+		}
+		out = append(out, args[i])
+	}
+	return out
+}
+
+// resolveCronCommand picks which feature the cron run executes. Priority:
+// positional argument (`presensi cron logbook`), then the CRON_COMMAND env
+// var, then schedule.command from config.yaml (kkn by default).
+func resolveCronCommand(cfg *config.Config, args []string) (string, error) {
+	if len(args) > 0 {
+		c := strings.ToLower(strings.TrimSpace(args[0]))
+		switch c {
+		case "kkn", "logbook", "all":
+			return c, nil
+		default:
+			return "", fmt.Errorf("unknown cron command %q (valid: kkn, logbook, all)", args[0])
+		}
+	}
+	return cronCommand(cfg), nil
 }
 
 // cronCommand picks which feature the cron run executes. It can be forced
