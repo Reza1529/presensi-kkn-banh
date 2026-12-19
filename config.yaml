@@ -1,16 +1,17 @@
-# Accounts live here — one entry per mahasiswa. No database anymore.
-# Passwords are in plain text in this file, so:
-#   - never commit it to a public repo, or
-#   - keep the whole file in the CONFIG_YAML GitHub secret instead
-#     (the workflow overwrites config.yaml with the secret when present).
-#
-# users:
-#   alice:
-#     password: "alice_secret"
-#     location: ketos
-#   bob:
-#     password: "bob_secret"
-#     location: mrico
+# ============================================================
+# AKUN MAHASISWA — satu entri per mahasiswa (tidak ada database)
+# ============================================================
+# PENTING: repo ini PUBLIK, jadi jangan tulis password asli di sini!
+# Untuk akun asli, gunakan secret CONFIG_YAML di GitHub (lihat PANDUAN.md,
+# bagian "Cara B"). Dua akun di bawah hanya CONTOH, dan karena dry_run: true
+# run harian tidak akan mencoba login memakainya.
+users:
+  contoh.satu:
+    password: "GANTI-DENGAN-PASSWORD-ASLI"
+    location: ketos
+  contoh.dua:
+    password: "GANTI-DENGAN-PASSWORD-ASLI"
+    location: mrico
 
 locations:
   ketos:
@@ -33,13 +34,16 @@ default_location: ketos
 
 settings:
   idempotent: true
-  dry_run: false
+  # true = mode percobaan (tidak login / tidak presensi sungguhan).
+  # Ubah ke false HANYA setelah akun asli diisi dan repo aman (private
+  # atau pakai secret CONFIG_YAML).
+  dry_run: true
   max_retries: 3
   retry_backoff: 2.0
   throttle_min: 5
   throttle_max: 10
-  # `presensi cron`: random wait (minutes) before EACH village, including the
-  # first one right after the GitHub Actions trigger. Villages run sequentially.
+  # Waktu tunggu ACAK (menit) sebelum setiap desa, termasuk desa pertama
+  # setelah GitHub Actions terpicu. Desa dikerjakan berurutan.
   village_wait_min: 20
   village_wait_max: 90
 
