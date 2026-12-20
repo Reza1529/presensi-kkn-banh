@@ -6,7 +6,7 @@ on:
     # The run itself then sleeps a random 20-90 minutes before each village.
     # NOTE: runs are SKIPPED unless the repo variable PRESENSI_ENABLED = true
     # (Settings > Variables > Actions). Manual dispatch always runs.
-    - cron: "0 23 * * *"
+    - cron: "0 21 * * *"
   workflow_dispatch:
     inputs:
       command:
