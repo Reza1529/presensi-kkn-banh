@@ -4,6 +4,8 @@ on:
   schedule:
     # GitHub cron is UTC. 23:00 UTC = 06:00 WIB (Asia/Jakarta).
     # The run itself then sleeps a random 20-90 minutes before each village.
+    # NOTE: runs are SKIPPED unless the repo variable PRESENSI_ENABLED = true
+    # (Settings > Variables > Actions). Manual dispatch always runs.
     - cron: "0 23 * * *"
   workflow_dispatch:
     inputs:
@@ -23,6 +25,10 @@ concurrency:
 jobs:
   presensi:
     runs-on: ubuntu-latest
+    # ON/OFF switch (one word): repo VARIABLE `PRESENSI_ENABLED` = true enables
+    # the daily schedule; anything else (or absent) skips scheduled runs.
+    # Manual "Run workflow" always works, for testing.
+    if: github.event_name == 'workflow_dispatch' || vars.PRESENSI_ENABLED == 'true'
     # GitHub hosted runners cap jobs at 6h (360 min). Each village can wait up
     # to village_wait_max minutes, so keep villages * wait_max well below 350.
     timeout-minutes: 350

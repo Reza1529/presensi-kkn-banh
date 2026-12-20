@@ -2,6 +2,8 @@
 
 Aplikasi ini melakukan presensi KKN secara otomatis lewat **GitHub Actions** — tidak perlu deploy ke server atau VPS mana pun. Cukup isi akun, dan presensi berjalan sendiri setiap pagi.
 
+> **Status bawaan: MATI.** Run terjadwal hanya jalan kalau repo variable `PRESENSI_ENABLED` bernilai `true` — lihat bagian **1b** di bawah. Tombol **Run workflow** manual tetap bisa dipakai kapan saja.
+
 ## Cara Kerja
 
 1. GitHub Actions menjalankan workflow setiap hari pada **pukul 06.00 WIB** (cron `0 23 * * *` UTC).
@@ -46,6 +48,22 @@ Dengan cara ini password tidak pernah tersimpan di repo:
 3. Isi **Name**: `CONFIG_YAML`, dan **Secret**: tempel seluruh isi file tadi → **Add secret**.
 
 Saat workflow berjalan, isi secret ini otomatis menimpa `config.yaml`. Jadi kalau mau ganti akun, cukup ubah secret-nya — tidak perlu commit apa pun.
+
+---
+
+## 1b. Menyalakan / Mematikan Presensi Otomatis (SATU KATA)
+
+Run terjadwal harian hanya berjalan jika repo variable **`PRESENSI_ENABLED`** bernilai `true`. Ini saklar ON/OFF-nya — satu kata, tanpa ubah kode:
+
+**Menyalakan:**
+1. Buka repo → **Settings** → **Secrets and variables** → **Actions** → tab **Variables**.
+2. Ubah nilai variable `PRESENSI_ENABLED` menjadi `true` (atau buat baru: **New repository variable**, Name: `PRESENSI_ENABLED`, Value: `true`).
+3. Selesai — run terjadwal berikutnya (pukul 06.00 WIB) otomatis jalan.
+
+**Mematikan:**
+- Ubah nilainya jadi `false`, atau hapus variable-nya. Run terjadwal berikutnya akan dilewati (status *skipped* di tab Actions).
+
+> Tombol **Run workflow** manual tetap berfungsi kapan pun — walau status MATI — jadi uji coba tidak pernah terblokir.
 
 ---
 
@@ -155,6 +173,7 @@ Perintah `cron` juga bisa dispesifikkan, misalnya `go run ./cmd/presensi cron lo
 | Gejala | Kemungkinan penyebab & solusi |
 |--------|-------------------------------|
 | Run harian hijau tapi tidak ada presensi | Masih `dry_run: true`, atau akun belum diisi (masih akun contoh) |
+| Run terjadwal selalu *skipped* | `PRESENSI_ENABLED` belum `true` — lihat bagian 1b |
 | `status: error` dengan `oauth: ...` | Username/password salah atau kendala SSO — cek log di tab Actions |
 | Workflow tidak jalan sama sekali | Kemungkinan di-disable karena 60 hari tidak aktif — aktifkan lagi lewat tab Actions |
 | Run berhenti di tengah jalan | Job melebihi batas 6 jam GitHub — perkecil `village_wait_max` atau kurangi jumlah desa |
