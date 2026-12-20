@@ -65,7 +65,18 @@ jobs:
         run: go build -o presensi ./cmd/presensi
 
       - name: Run presensi (sequential villages, random waits)
-        run: ./presensi cron "${{ inputs.command || 'kkn' }}"
+        env:
+          # Optional repo VARIABLE (Settings > Variables > Actions): kkn | logbook | all.
+          # Only used when triggered by schedule (manual dispatch passes its own choice).
+          CRON_COMMAND: ${{ vars.CRON_COMMAND }}
+        run: |
+          if [ -n "${{ inputs.command }}" ]; then
+            # Manual run: use the picker's choice.
+            ./presensi cron "${{ inputs.command }}"
+          else
+            # Scheduled run: CRON_COMMAND variable wins, else schedule.command from config.yaml.
+            ./presensi cron
+          fi
 
       - name: Upload results
         if: always()

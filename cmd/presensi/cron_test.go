@@ -132,6 +132,26 @@ func TestCronCommandDefaultsToScheduleCommand(t *testing.T) {
 	}
 }
 
+func TestCronCommandUsesScheduleCommandAll(t *testing.T) {
+	t.Setenv("CRON_COMMAND", "")
+	cfg := config.Default()
+	cfg.Schedule.Command = "all"
+
+	if got := cronCommand(&cfg); got != "all" {
+		t.Fatalf("expected all, got %q", got)
+	}
+}
+
+func TestCronCommandEnvOverridesScheduleCommand(t *testing.T) {
+	t.Setenv("CRON_COMMAND", "logbook")
+	cfg := config.Default()
+	cfg.Schedule.Command = "all"
+
+	if got := cronCommand(&cfg); got != "logbook" {
+		t.Fatalf("expected logbook, got %q", got)
+	}
+}
+
 func TestCronCommandEnvOverride(t *testing.T) {
 	t.Setenv("CRON_COMMAND", "all")
 	cfg := config.Default()

@@ -71,6 +71,21 @@ Jadwal ada di `.github/workflows/presensi.yml`, pada baris `cron`. Formatnya **U
 
 > Catatan: GitHub sering menjalankan cron beberapa menit terlambat, jadi anggap jadwalnya perkiraan. Waktu tunggu acak per desa tetap berjalan setelah workflow terpicu.
 
+## 3b. Mengaktifkan Presensi Program (Logbook)
+
+Selain presensi kehadiran harian (kkn), ada **presensi program kegiatan** (logbook — Program Utama/Bantu di logbook KKN). Run harian bisa mengerjakan keduanya sekaligus — atur lewat `schedule.command` di `config.yaml` (atau di secret `CONFIG_YAML`):
+
+```yaml
+schedule:
+  command: "all"     # kkn + presensi program (disarankan)
+#   command: "kkn"      # presensi kehadiran saja
+#   command: "logbook"  # presensi program saja
+```
+
+Tidak perlu ubah kode atau workflow — cukup satu kata di config (di secret `CONFIG_YAML` bila memakai Cara B). Alternatif lain: buat repo **variable** bernama `CRON_COMMAND` (Settings → Variables → Actions → New repository variable) berisi `kkn` / `logbook` / `all` — nilainya mengalahkan `schedule.command`.
+
+> Catatan: presensi program diposting saat run berjalan (pagi hari), bukan di dalam jendela waktu kegiatannya. Jika suatu saat SIMASTER menolak posting di luar jendela waktu, lihat kolom `detail` di `result.json` dan gunakan tombol Run workflow manual dengan pilihan `logbook` pada jam kegiatan.
+
 ---
 
 ## 4. Mengatur Waktu Tunggu Antar Desa

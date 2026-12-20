@@ -50,7 +50,13 @@ settings:
 schedule:
   time: "06:00"
   jitter_min: 180
-  command: "kkn"
+  # Perintah yang dijalankan run harian:
+  #   kkn     = presensi kehadiran harian saja
+  #   logbook = presensi program kegiatan saja
+  #   all     = keduanya (disarankan, semua otomatis)
+  # Catatan: hanya dipakai saat run terjadwal. Jika repo VARIABLE bernama
+  # CRON_COMMAND diisi (Settings > Variables > Actions), nilainya yang menang.
+  command: "all"
 
 schedule_logbook:
   time: "04:00"
